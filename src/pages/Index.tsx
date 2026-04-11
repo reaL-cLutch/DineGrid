@@ -1,16 +1,65 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState, useCallback } from "react";
+import SplashScreen from "@/components/SplashScreen";
+import RestaurantMap from "@/components/RestaurantMap";
+import GlassSearchBar from "@/components/GlassSearchBar";
+import OrderPanel from "@/components/OrderPanel";
+import { restaurants, Restaurant } from "@/data/restaurants";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const Index = () => {
+  const [showSplash, setShowSplash] = useState(true);
+  const [mapReady, setMapReady] = useState(false);
+  const [flyTo, setFlyTo] = useState<[number, number] | null>(null);
+  const [orderRestaurant, setOrderRestaurant] = useState<Restaurant | null>(null);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+    // Small delay so map has time to render before showing
+    setTimeout(() => setMapReady(true), 100);
+  }, []);
+
+  const handleSelectRestaurant = useCallback((r: Restaurant) => {
+    setFlyTo([r.lat, r.lng]);
+  }, []);
+
+  const handleOrder = useCallback((r: Restaurant) => {
+    setOrderRestaurant(r);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="relative w-screen h-screen overflow-hidden">
+      {/* Splash */}
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+
+      {/* Map layer */}
+      <div className={`absolute inset-0 transition-all duration-1000 ${
+        mapReady ? "opacity-100 scale-100" : "opacity-0 scale-110"
+      }`}>
+        <RestaurantMap
+          restaurants={restaurants}
+          flyTo={flyTo}
+          onOrder={handleOrder}
+        />
+      </div>
+
+      {/* Search bar */}
+      {mapReady && (
+        <div className="animate-slide-up">
+          <GlassSearchBar
+            restaurants={restaurants}
+            onSelectRestaurant={handleSelectRestaurant}
+          />
+        </div>
+      )}
+
+      {/* Order side panel */}
+      {orderRestaurant && (
+        <OrderPanel
+          restaurant={orderRestaurant}
+          onClose={() => setOrderRestaurant(null)}
+        />
+      )}
     </div>
   );
 };
-
-const Index = PlaceholderIndex;
 
 export default Index;
