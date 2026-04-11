@@ -96,11 +96,20 @@
   z-index: 1;
 }
 
-/* Custom marker animations */
-.marker-dot {
+/* Restaurant marker badge */
+.restaurant-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.25);
   transition: transform 0.2s ease;
+  overflow: hidden;
 }
-.marker-dot:hover {
+.restaurant-marker:hover {
   transform: scale(1.15);
 }
 
