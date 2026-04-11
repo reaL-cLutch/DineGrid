@@ -3,6 +3,8 @@ import SplashScreen from "@/components/SplashScreen";
 import RestaurantMap from "@/components/RestaurantMap";
 import GlassSearchBar from "@/components/GlassSearchBar";
 import OrderPanel from "@/components/OrderPanel";
+import DineGridLogo from "@/components/DineGridLogo";
+import ProfileButton from "@/components/ProfileButton";
 import { restaurants, Restaurant } from "@/data/restaurants";
 
 const Index = () => {
@@ -13,7 +15,6 @@ const Index = () => {
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
-    // Small delay so map has time to render before showing
     setTimeout(() => setMapReady(true), 100);
   }, []);
 
@@ -27,10 +28,8 @@ const Index = () => {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden">
-      {/* Splash */}
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
 
-      {/* Map layer */}
       <div className={`absolute inset-0 transition-all duration-1000 ${
         mapReady ? "opacity-100 scale-100" : "opacity-0 scale-110"
       }`}>
@@ -41,17 +40,19 @@ const Index = () => {
         />
       </div>
 
-      {/* Search bar */}
       {mapReady && (
-        <div className="animate-slide-up">
-          <GlassSearchBar
-            restaurants={restaurants}
-            onSelectRestaurant={handleSelectRestaurant}
-          />
-        </div>
+        <>
+          <DineGridLogo />
+          <ProfileButton />
+          <div className="animate-slide-up">
+            <GlassSearchBar
+              restaurants={restaurants}
+              onSelectRestaurant={handleSelectRestaurant}
+            />
+          </div>
+        </>
       )}
 
-      {/* Order side panel */}
       {orderRestaurant && (
         <OrderPanel
           restaurant={orderRestaurant}
