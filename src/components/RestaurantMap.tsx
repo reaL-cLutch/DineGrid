@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { Star, Clock, ShoppingBag } from "lucide-react";
+import { Clock, ShoppingBag } from "lucide-react";
 import { Restaurant } from "@/data/restaurants";
 
 // Fix default icon path issue
@@ -16,14 +16,14 @@ L.Icon.Default.mergeOptions({
 function createCustomIcon(emoji: string, color: string): L.DivIcon {
   return L.divIcon({
     html: `
-      <div class="marker-drop" style="display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50% 50% 50% 4px;background:${color};box-shadow:0 4px 14px -2px rgba(0,0,0,0.3);transform:rotate(-45deg);border:3px solid white;">
-        <span style="transform:rotate(45deg);font-size:20px;line-height:1;">${emoji}</span>
+      <div class="marker-dot" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color};box-shadow:0 2px 8px rgba(0,0,0,0.25);border:3px solid white;">
+        <span style="font-size:16px;line-height:1;">${emoji}</span>
       </div>
     `,
     className: "",
-    iconSize: [44, 44],
-    iconAnchor: [22, 44],
-    popupAnchor: [0, -44],
+    iconSize: [36, 36],
+    iconAnchor: [18, 18],
+    popupAnchor: [0, -20],
   });
 }
 
@@ -38,6 +38,21 @@ function FlyToMarker({ center }: FlyToProps) {
       map.flyTo(center, 16, { duration: 1.2 });
     }
   }, [center, map]);
+  return null;
+}
+
+// Close popups on scroll/zoom
+function ClosePopupOnMove() {
+  const map = useMap();
+  useEffect(() => {
+    const close = () => map.closePopup();
+    map.on("movestart", close);
+    map.on("zoomstart", close);
+    return () => {
+      map.off("movestart", close);
+      map.off("zoomstart", close);
+    };
+  }, [map]);
   return null;
 }
 
@@ -57,10 +72,11 @@ const RestaurantMap = ({ restaurants, flyTo, onOrder }: RestaurantMapProps) => {
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+        url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
       />
       <FlyToMarker center={flyTo} />
-      {restaurants.map((r, idx) => (
+      <ClosePopupOnMove />
+      {restaurants.map((r) => (
         <Marker
           key={r.id}
           position={[r.lat, r.lng]}
@@ -68,7 +84,6 @@ const RestaurantMap = ({ restaurants, flyTo, onOrder }: RestaurantMapProps) => {
         >
           <Popup>
             <div className="p-0 min-w-[220px]">
-              {/* Header */}
               <div className="p-4 pb-2">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xl">{r.icon}</span>
@@ -91,7 +106,6 @@ const RestaurantMap = ({ restaurants, flyTo, onOrder }: RestaurantMapProps) => {
                   ))}
                 </div>
               </div>
-              {/* Order button */}
               <div className="px-4 pb-4 pt-2">
                 <button
                   onClick={() => onOrder(r)}
