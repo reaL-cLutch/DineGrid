@@ -5,17 +5,40 @@ import { Restaurant } from "@/data/restaurants";
 
 const DEFAULT_CENTER: L.LatLngTuple = [12.9516, 77.6186];
 
-function createCustomIcon(emoji: string, color: string): L.DivIcon {
+// Map restaurant name to a short letter-based icon instead of emoji
+function getRestaurantInitials(name: string): string {
+  const brandMap: Record<string, string> = {
+    "McDonald's": "Mc",
+    "Pizza Hut": "PH",
+    "Domino's Pizza": "D",
+    "Burger King": "BK",
+    "KFC": "KFC",
+    "Subway": "SW",
+    "Taco Bell": "TB",
+    "The Belgian Waffle Co.": "BW",
+    "Starbucks": "SB",
+    "Chai Point": "CP",
+    "MTR (Mavalli Tiffin Rooms)": "MTR",
+    "Meghana Foods": "MF",
+    "Truffles": "TR",
+    "Empire Restaurant": "EM",
+    "Vidyarthi Bhavan": "VB",
+  };
+  return brandMap[name] || name.slice(0, 2).toUpperCase();
+}
+
+function createCustomIcon(restaurant: Restaurant): L.DivIcon {
+  const initials = getRestaurantInitials(restaurant.name);
   return L.divIcon({
     html: `
-      <div class="marker-dot" style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:${color};box-shadow:0 2px 8px rgba(0,0,0,0.25);border:3px solid white;">
-        <span style="font-size:16px;line-height:1;">${emoji}</span>
+      <div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:${restaurant.color};box-shadow:0 2px 8px rgba(0,0,0,0.3);border:2.5px solid white;">
+        <span style="font-size:10px;font-weight:800;color:white;letter-spacing:-0.5px;text-shadow:0 1px 2px rgba(0,0,0,0.4);font-family:'Space Grotesk',system-ui,sans-serif;">${initials}</span>
       </div>
     `,
     className: "",
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
-    popupAnchor: [0, -20],
+    iconSize: [32, 32],
+    iconAnchor: [16, 16],
+    popupAnchor: [0, -18],
   });
 }
 
@@ -33,10 +56,6 @@ function createPopupContent(restaurant: Restaurant, onOrder: () => void): HTMLDi
   titleRow.style.gap = "8px";
   titleRow.style.marginBottom = "4px";
 
-  const icon = document.createElement("span");
-  icon.textContent = restaurant.icon;
-  icon.style.fontSize = "20px";
-
   const title = document.createElement("h3");
   title.textContent = restaurant.name;
   title.style.margin = "0";
@@ -45,7 +64,7 @@ function createPopupContent(restaurant: Restaurant, onOrder: () => void): HTMLDi
   title.style.lineHeight = "1.2";
   title.style.color = "hsl(var(--foreground))";
 
-  titleRow.append(icon, title);
+  titleRow.append(title);
 
   const meta = document.createElement("div");
   meta.style.display = "flex";
@@ -137,8 +156,10 @@ const RestaurantMap = ({ restaurants, flyTo, onOrder }: RestaurantMapProps) => {
 
     const markersLayer = L.layerGroup().addTo(map);
 
+    // Close popups on any map interaction (scroll, zoom, drag)
     map.on("movestart", () => map.closePopup());
     map.on("zoomstart", () => map.closePopup());
+    map.on("drag", () => map.closePopup());
 
     mapRef.current = map;
     markersLayerRef.current = markersLayer;
@@ -160,7 +181,7 @@ const RestaurantMap = ({ restaurants, flyTo, onOrder }: RestaurantMapProps) => {
 
     restaurants.forEach((restaurant) => {
       const marker = L.marker([restaurant.lat, restaurant.lng], {
-        icon: createCustomIcon(restaurant.icon, restaurant.color),
+        icon: createCustomIcon(restaurant),
       });
 
       marker.bindPopup(createPopupContent(restaurant, () => onOrder(restaurant)));

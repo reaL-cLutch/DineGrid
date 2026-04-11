@@ -5,6 +5,7 @@ import GlassSearchBar from "@/components/GlassSearchBar";
 import OrderPanel from "@/components/OrderPanel";
 import DineGridLogo from "@/components/DineGridLogo";
 import ProfileButton from "@/components/ProfileButton";
+import LocationButton from "@/components/LocationButton";
 import { restaurants, Restaurant } from "@/data/restaurants";
 
 const Index = () => {
@@ -26,6 +27,10 @@ const Index = () => {
     setOrderRestaurant(r);
   }, []);
 
+  const handleLocate = useCallback((lat: number, lng: number) => {
+    setFlyTo([lat, lng]);
+  }, []);
+
   return (
     <div className="relative w-screen h-screen overflow-hidden">
       {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
@@ -44,6 +49,7 @@ const Index = () => {
         <>
           <DineGridLogo />
           <ProfileButton />
+          <LocationButton onLocate={handleLocate} />
           <div className="animate-slide-up">
             <GlassSearchBar
               restaurants={restaurants}
